@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Free Prompt Optimizer — build clearer, more effective AI prompts without an API key or usage fees.">
+  <title>Free Prompt Optimizer</title>
+  <style>
+    :root {
+      --bg: #0b1020; --panel: #121a2d; --panel2: #18233b; --line: #293653;
+      --text: #edf2ff; --muted: #a6b3ca; --accent: #8b7cff; --accent2: #48d6bd;
+      --danger: #ff8c9a; --shadow: 0 18px 55px rgba(0,0,0,.25);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: var(--text); background:
+        radial-gradient(ellipse at 15% 0%, rgba(112,91,255,.18), transparent 38%),
+        radial-gradient(ellipse at 95% 10%, rgba(72,214,189,.10), transparent 30%), var(--bg);
+      font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    .wrap { max-width: 1180px; margin: auto; padding: 34px 20px 60px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:28px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; font-weight:900;
+      background:linear-gradient(135deg,var(--accent),#4a9dff); box-shadow:0 8px 25px #7464ff55; }
+    h1 { font-size: clamp(27px,4vw,40px); line-height:1.12; margin:0 0 8px; letter-spacing:-1.2px; }
+    h2 { font-size:18px; margin:0 0 16px; }
+    h3 { font-size:14px; margin:0 0 8px; }
+    p { margin:0; color:var(--muted); }
+    .eyebrow { color:var(--accent2); font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1.4px; margin-bottom:9px; }
+    .hero { max-width:760px; margin-bottom:26px; }
+    .hero p { font-size:16px; max-width:700px; }
+    .pill { border:1px solid #315d59; color:#9cf4df; background:#12312f; border-radius:999px; padding:7px 11px; font-size:12px; white-space:nowrap; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:20px; align-items:start; }
+    .panel { background:linear-gradient(180deg,rgba(23,33,55,.97),rgba(16,24,42,.97)); border:1px solid var(--line); border-radius:20px; padding:22px; box-shadow:var(--shadow); }
+    .section-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+    .step { color:var(--accent2); font-size:11px; font-weight:800; letter-spacing:1px; }
+    .field { margin-bottom:15px; }
+    label { display:block; font-weight:700; font-size:13px; margin-bottom:7px; }
+    .hint { color:var(--muted); font-size:12px; font-weight:400; margin-left:5px; }
+    input, select, textarea {
+      display:block; width:100%; border:1px solid #354361; background:#0d1528; color:var(--text);
+      border-radius:11px; padding:11px 12px; font:inherit; outline:none; transition:border .15s, box-shadow .15s;
+    }
+    textarea { min-height:92px; resize:vertical; }
+    input:focus, select:focus, textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px #8b7cff22; }
+    select { cursor:pointer; }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:18px; }
+    button { border:0; border-radius:11px; padding:11px 15px; cursor:pointer; font:700 13px inherit; font-size:13px; font-weight:750; transition:transform .15s, opacity .15s; }
+    button:hover { transform:translateY(-1px); } button:active { transform:translateY(0); }
+    .primary { color:#fff; background:linear-gradient(135deg,#8877ff,#5b83f5); }
+    .secondary { color:var(--text); background:#263451; border:1px solid #3a4b6c; }
+    .subtle { color:#c6d0e4; background:transparent; border:1px solid #3a4b6c; }
+    .output { min-height:360px; white-space:pre-wrap; overflow-wrap:anywhere; background:#0a1223; border:1px solid #2d3b58; border-radius:13px; padding:16px; color:#e4ebfa; font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .empty { color:#71809c; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:13px 0; }
+    .stat { background:#0e172a; border:1px solid #2a3955; border-radius:12px; padding:10px; }
+    .stat strong { display:block; font-size:19px; }
+    .stat span { color:var(--muted); font-size:11px; }
+    .meter { height:7px; border-radius:20px; background:#293653; overflow:hidden; margin-top:7px; }
+    .meter > div { height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .2s; }
+    .checklist { display:grid; gap:8px; margin-top:16px; }
+    .check { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:13px; }
+    .check b { color:var(--accent2); font-size:14px; }
+    .notice { border:1px solid #315d59; background:#102b2b; color:#b8f5e7; border-radius:12px; padding:12px 14px; font-size:12px; margin-top:18px; }
+    .footer { color:#8290aa; text-align:center; font-size:12px; margin-top:24px; }
+    .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none;
+      background:#e7fff8; color:#0d302b; padding:10px 16px; border-radius:10px; font-weight:800; font-size:13px; transition:.2s; box-shadow:var(--shadow); }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    @media(max-width:850px) { .layout { grid-template-columns:1fr; } }
+    @media(max-width:560px) { .wrap { padding:22px 13px 40px; } header { align-items:flex-start; } .pill { display:none; } .panel { padding:16px; border-radius:16px; } .two { grid-template-columns:1fr; gap:0; } .stats { gap:6px; } .stat { padding:8px; } .stat strong { font-size:17px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand"><div class="logo">P</div><div><strong>Prompt Optimizer</strong><div style="color:var(--muted);font-size:12px">Clearer prompts. Better AI results.</div></div></div>
+      <div class="pill">✓ Free · No API key · Runs in your browser</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Free prompt engineering toolkit</div>
+      <h1>Turn your ideas into <span style="color:var(--accent2)">better prompts.</span></h1>
+      <p>Build structured prompts for work, coding, research, writing and business analysis. Your input stays in this browser; no AI API calls or paid tokens are used.</p>
+    </section>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="section-head"><div><div class="step">01 / BUILD</div><h2 style="margin:3px 0 0">Prompt details</h2></div></div>
+
+        <div class="field">
+          <label for="template">Start with a template <span class="hint">optional shortcut</span></label>
+          <select id="template">
+            <option value="">Choose a template…</option>
+            <option value="sql">SQL / Database Developer</option>
+            <option value="erp">ERP / Business Process</option>
+            <option value="manager">IT Management / Decision Support</option>
+            <option value="email">Professional Email</option>
+            <option value="analysis">Business / Data Analysis</option>
+            <option value="software">Software Development</option>
+            <option value="marketing">Marketing Strategy</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="role">AI role / expertise</label>
+          <input id="role" value="Senior IT Manager" placeholder="e.g. Senior SQL Server Developer">
+        </div>
+        <div class="field">
+          <label for="context">Context <span class="hint">Background and relevant facts</span></label>
+          <textarea id="context" placeholder="Explain the situation, system, audience, or business background…">I am managing an ERP and digital transformation initiative.</textarea>
+        </div>
+        <div class="field">
+          <label for="task">Task <span class="hint">What should the AI do?</span></label>
+          <textarea id="task" placeholder="Describe the exact problem or outcome you need…">Analyze the business or technical problem and recommend practical solutions.</textarea>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="audience">Target audience</label>
+            <input id="audience" placeholder="e.g. Senior management">
+          </div>
+          <div class="field">
+            <label for="tone">Tone</label>
+            <select id="tone">
+              <option>Professional and analytical</option>
+              <option>Executive and strategic</option>
+              <option>Technical and detailed</option>
+              <option>Concise and action-oriented</option>
+              <option>Friendly and accessible</option>
+              <option>Persuasive but factual</option>
+            </select>
+          </div>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="format">Expected output</label>
+            <select id="format">
+              <option>Structured report with recommendations</option>
+              <option>Step-by-step implementation guide</option>
+              <option>Production-ready code with explanation</option>
+              <option>Professional email</option>
+              <option>Executive summary</option>
+              <option>Comparison table</option>
+              <option>Project plan with milestones</option>
+              <option>Risk assessment and action plan</option>
+              <option>Bullet-point answer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="detail">Level of detail</label>
+            <select id="detail">
+              <option>Balanced — useful detail without unnecessary length</option>
+              <option>Brief — concise and direct</option>
+              <option>Detailed — thorough analysis</option>
+              <option>Comprehensive — deep-dive assessment</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="constraints">Constraints and rules</label>
+          <textarea id="constraints" placeholder="What must the AI do or avoid?">Do not invent facts. Identify assumptions, risks, and missing information. Preserve existing business logic unless explicitly asked to change it.</textarea>
+        </div>
+        <div class="field">
+          <label for="quality">Quality checks</label>
+          <textarea id="quality">Verify accuracy, logical consistency, completeness, and practical applicability. Separate confirmed facts from assumptions. Ask focused questions if essential information is missing.</textarea>
+        </div>
+        <div class="actions">
+          <button class="primary" id="generate">✦ Generate optimized prompt</button>
+          <button class="secondary" id="reset">Reset form</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head"><div><div class="step">02 / REVIEW</div><h2 style="margin:3px 0 0">Your optimized prompt</h2></div><span class="pill">Local generation</span></div>
+        <div id="output" class="output"><span class="empty">Your optimized prompt will appear here. Complete the fields and select “Generate optimized prompt”.</span></div>
+        <div class="stats">
+          <div class="stat"><strong id="words">0</strong><span>Words</span></div>
+          <div class="stat"><strong id="chars">0</strong><span>Characters</span></div>
+          <div class="stat"><strong id="tokens">0</strong><span>Est. tokens</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:11px"><span>Approximate prompt size</span><span id="tokenNote">Rough estimate only</span></div>
+        <div class="meter"><div id="meterFill"></div></div>
+        <div class="actions">
+          <button class="primary" id="copy">Copy prompt</button>
+          <button class="secondary" id="download">Download .txt</button>
+          <button class="subtle" id="selectAll">Select text</button>
+        </div>
+        <div class="checklist">
+          <h3>Prompt quality checklist</h3>
+          <div class="check"><b id="cRole">○</b> Clear role or expertise</div>
+          <div class="check"><b id="cContext">○</b> Relevant context supplied</div>
+          <div class="check"><b id="cTask">○</b> Specific task defined</div>
+          <div class="check"><b id="cFormat">○</b> Expected output specified</div>
+          <div class="check"><b id="cConstraints">○</b> Constraints included</div>
+          <div class="check"><b id="cQuality">○</b> Validation criteria included</div>
+        </div>
+        <div class="notice"><strong>Privacy & cost:</strong> This tool builds prompts in your browser. It does not send data to a server, call an AI model, require an API key, or consume paid API tokens. Token count is an estimate, not an exact tokenizer result.</div>
+      </section>
+    </div>
+    <div class="footer">Free Prompt Optimizer · Built for GitHub Pages · No backend required</div>
+  </main>
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const fields = ['role','context','task','audience','tone','format','detail','constraints','quality'];
+    const templates = {
+      sql: {
+        role:'Senior SQL Server Database Developer',
+        context:'I am working with a SQL Server database in an ERP environment. I will provide the relevant query, schema, sample data, and expected result.',
+        task:'Analyze the SQL query, identify the cause of the issue, and provide a corrected and optimized solution.',
+        audience:'ERP development and support team', tone:'Technical and detailed',
+        format:'Production-ready code with explanation',
+        constraints:'Do not change existing business logic unless necessary and clearly explained. Do not invent table or column names. Consider duplicate rows, NULL values, data types, joins, aggregation, and SQL Server compatibility. Ask for schema or sample data if essential.',
+        quality:'Explain the root cause. Validate the proposed logic against the expected result. Highlight assumptions, edge cases, performance considerations, and any indexes worth reviewing.'
+      },
+      erp: {
+        role:'Senior ERP Solution Architect and Business Process Consultant',
+        context:'I am managing an ERP and digital transformation initiative. The process involves business users, operational workflows, data, and system functionality.',
+        task:'Analyze the current business process or ERP issue, identify process and system gaps, and recommend practical improvements.',
+        audience:'Business owners, ERP team, and senior management', tone:'Professional and analytical',
+        format:'Structured report with recommendations',
+        constraints:'Separate confirmed information from assumptions. Do not invent process steps, system capabilities, costs, or timelines. Consider operational continuity and change management.',
+        quality:'Include root causes, business impact, risks, solution options, recommended actions, owners, dependencies, and measurable success indicators.'
+      },
+      manager: {
+        role:'Senior IT Manager',
+        context:'I am responsible for IT operations, ERP support, project delivery, resource coordination, and digital transformation.',
+        task:'Assess the situation and recommend a management action plan that balances operational needs, resources, risks, and business priorities.',
+        audience:'Executive leadership and department heads', tone:'Executive and strategic',
+        format:'Risk assessment and action plan',
+        constraints:'Be direct and solution-oriented. Do not assign blame or invent facts. Clearly identify decisions and resources required from management.',
+        quality:'Prioritize recommendations, explain business impact, identify immediate risks, and propose measurable follow-up actions.'
+      },
+      email: {
+        role:'Senior Corporate Communications Manager',
+        context:'I need to communicate a business or operational matter to a professional audience.',
+        task:'Draft a clear, professional message using the facts and background provided.',
+        audience:'Management, colleagues, or clients', tone:'Professional and analytical',
+        format:'Professional email',
+        constraints:'Do not invent names, dates, commitments, or facts. Avoid unnecessary apology, blame, and overly complicated language. Keep the message respectful and purposeful.',
+        quality:'Include an appropriate subject, clear opening, key message, requested action, and professional closing. Keep it concise.'
+      },
+      analysis: {
+        role:'Senior Business and Data Analyst',
+        context:'I will provide business information, operational data, or a problem statement for analysis.',
+        task:'Analyze the available information, identify patterns, gaps, root causes, and practical recommendations.',
+        audience:'Business decision-makers', tone:'Professional and analytical',
+        format:'Structured report with recommendations',
+        constraints:'Use only supplied facts or clearly identified external evidence. Do not fabricate numbers, trends, or causal relationships. State data limitations.',
+        quality:'Show the basis for conclusions, distinguish correlation from causation, identify missing data, and connect recommendations to measurable outcomes.'
+      },
+      software: {
+        role:'Senior Software Architect and Full-Stack Developer',
+        context:'I am working on a software development task. I will provide requirements, current code, platform details, and constraints where available.',
+        task:'Analyze the requirements and design or implement a reliable, maintainable solution.',
+        audience:'Development team and technical stakeholders', tone:'Technical and detailed',
+        format:'Production-ready code with explanation',
+        constraints:'Do not assume unavailable libraries, services, or infrastructure. Preserve required behavior. Identify security, validation, accessibility, and error-handling concerns.',
+        quality:'Check correctness, edge cases, maintainability, security, and compatibility. Explain setup steps and identify anything that needs testing.'
+      },
+      marketing: {
+        role:'Senior Marketing Strategist',
+        context:'I am developing a marketing initiative for a product, service, or business. I will provide the offering, audience, market, and objectives.',
+        task:'Develop a practical marketing strategy and content recommendations aligned with the business objective.',
+        audience:'Business owners and marketing team', tone:'Persuasive but factual',
+        format:'Structured report with recommendations',
+        constraints:'Do not invent market research, customer statistics, testimonials, or product capabilities. Label assumptions and suggest validation where needed.',
+        quality:'Define target audience, positioning, key messages, channels, actions, KPIs, and a realistic implementation sequence.'
+      }
+    };
+
+    function buildPrompt() {
+      const v = Object.fromEntries(fields.map(id => [id, $(id).value.trim()]));
+      const sections = [
+        `Act as ${v.role || '[Specify the role or expertise]'}.`,
+        `CONTEXT:\n${v.context || '[Provide relevant background and facts]'}`,
+        `TASK:\n${v.task || '[Describe the task and desired outcome]'}`,
+        v.audience ? `TARGET AUDIENCE:\n${v.audience}` : '',
+        `EXPECTED OUTPUT:\n${v.format}.`,
+        `TONE:\n${v.tone}.`,
+        `LEVEL OF DETAIL:\n${v.detail}.`,
+        `CONSTRAINTS:\n${v.constraints || '[Specify limitations and rules]'}`,
+        `QUALITY CHECK:\n${v.quality || '[Specify how the result should be validated]'}`,
+        `INSTRUCTIONS:\n- Use the information provided; do not fabricate missing facts.\n- Clearly label assumptions and limitations.\n- If essential information is missing, ask concise clarification questions before making unsupported assumptions.\n- Make recommendations practical and relevant to the stated objective.`
+      ].filter(Boolean);
+      return sections.join('\n\n');
+    }
+
+    function updateOutput() {
+      const text = buildPrompt();
+      $('output').textContent = text;
+      const words = text.trim().split(/\s+/).filter(Boolean).length;
+      const chars = text.length;
+      const tokens = Math.ceil(chars / 4); // Approximation; tokenization varies by model and language.
+      $('words').textContent = words.toLocaleString();
+      $('chars').textContent = chars.toLocaleString();
+      $('tokens').textContent = tokens.toLocaleString();
+      $('meterFill').style.width = Math.min(100, tokens / 4000 * 100) + '%';
+      $('tokenNote').textContent = tokens > 4000 ? 'Large prompt — check model limits' : 'Approx. 1 token per 4 characters';
+      const checks = {
+        cRole: $('role').value.trim().length > 3,
+        cContext: $('context').value.trim().length > 15,
+        cTask: $('task').value.trim().length > 10,
+        cFormat: !!$('format').value,
+        cConstraints: $('constraints').value.trim().length > 10,
+        cQuality: $('quality').value.trim().length > 10
+      };
+      Object.entries(checks).forEach(([id, ok]) => $(id).textContent = ok ? '✓' : '○');
+      return text;
+    }
+
+    $('generate').addEventListener('click', () => { updateOutput(); toast('Prompt generated'); });
+    fields.forEach(id => $(id).addEventListener('input', updateOutput));
+    $('template').addEventListener('change', e => {
+      const t = templates[e.target.value];
+      if (!t) return;
+      Object.entries(t).forEach(([key,value]) => { if ($(key)) $(key).value = value; });
+      updateOutput();
+    });
+    $('copy').addEventListener('click', async () => {
+      const text = updateOutput();
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('Prompt copied to clipboard');
+      } catch {
+        const range = document.createRange(); range.selectNodeContents($('output'));
+        const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+        toast('Select the highlighted prompt and copy it');
+      }
+    });
+    $('download').addEventListener('click', () => {
+      const blob = new Blob([updateOutput()], {type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'optimized-prompt.txt'; a.click();
+      URL.revokeObjectURL(url); toast('Prompt downloaded');
+    });
+    $('selectAll').addEventListener('click', () => {
+      const range = document.createRange(); range.selectNodeContents($('output'));
+      const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+      toast('Prompt selected');
+    });
+    $('reset').addEventListener('click', () => {
+      $('template').value = '';
+      $('role').value = 'Senior IT Manager';
+      $('context').value = 'I am managing an ERP and digital transformation initiative.';
+      $('task').value = 'Analyze the business or technical problem and recommend practical solutions.';
+      $('audience').value = '';
+      $('tone').value = 'Professional and analytical';
+      $('format').value = 'Structured report with recommendations';
+      $('detail').selectedIndex = 0;
+      $('constraints').value = 'Do not invent facts. Identify assumptions, risks, and missing information. Preserve existing business logic unless explicitly asked to change it.';
+      $('quality').value = 'Verify accuracy, logical consistency, completeness, and practical applicability. Separate confirmed facts from assumptions. Ask focused questions if essential information is missing.';
+      updateOutput(); toast('Form reset');
+    });
+    let toastTimer;
+    function toast(message) {
+      $('toast').textContent = message; $('toast').classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2200);
+    }
+    updateOutput();
+  </script>
+</body>
+</html>
